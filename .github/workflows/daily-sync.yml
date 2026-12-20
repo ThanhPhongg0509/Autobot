@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Build Docker image
-        run: docker build -t kb-sync-daemon .
+        run: docker build -t autobot .
 
       - name: Run daily sync
         env:
@@ -32,7 +32,7 @@ jobs:
             -e API_KEY -e VECTOR_STORE_ID \
             -v "$PWD/.state:/app/.state" \
             -v "$PWD/logs:/app/logs" \
-            kb-sync-daemon
+            autobot
 
       # Runs even if the sync failed, so finished uploads are never repeated.
       # The job itself still ends red because the step above failed.

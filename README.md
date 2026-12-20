@@ -1,4 +1,4 @@
-# kb-sync-daemon
+# autobot
 
 Scrapes a Zendesk help center, converts the articles to Markdown and keeps an
 OpenAI Vector Store in sync with a daily delta job. A support bot (OptiBot)
@@ -25,8 +25,8 @@ Tests (no network calls to OpenAI or Zendesk): `pip install -r requirements-dev.
 ## Docker
 
 ```bash
-docker build -t kb-sync-daemon .
-docker run --rm -e API_KEY=sk-... kb-sync-daemon
+docker build -t autobot .
+docker run --rm -e API_KEY=sk-... autobot
 ```
 
 It runs once and exits 0, or 1 if an upload failed or nothing was fetched. To keep
@@ -35,6 +35,9 @@ the delta between runs, add `-e VECTOR_STORE_ID=vs_...`,
 
 ## How it works
 
+- **Scope:** syncs 30 of the ~400 articles, to keep the first upload short. Articles
+  about YouTube go first so the sample question can be answered, then the help center's
+  own order. Raise `ARTICLE_LIMIT` in `main.py` to cover more.
 - **Delta:** each article's title + content is hashed and compared with
   `.state/state.json` to decide added / updated / skipped. Only the first two are
   uploaded. An old version is deleted only after the new one is indexed.
