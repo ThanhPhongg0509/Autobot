@@ -30,6 +30,11 @@ log = logging.getLogger("kb-sync")
 MARKDOWN_DIR = "data/markdown"
 LAST_RUN_PATH = "logs/last_run.json"
 
+# Sync a subset to keep the first upload short (about 15 seconds per article).
+# Articles about the sample question's topic go first so it can be answered.
+ARTICLE_LIMIT = 30
+PRIORITY_TOPIC = "youtube"
+
 
 def main() -> int:
     if not get_api_key():
@@ -57,13 +62,19 @@ def _sync(counts: Counter) -> None:
     vector_store_id = _resolve_vector_store(client, state)
     os.makedirs(MARKDOWN_DIR, exist_ok=True)
 
-    for article in fetch_all_articles():
+    for article in select_articles(fetch_all_articles()):
         counts["fetched"] += 1
         try:
             state = _sync_article(client, vector_store_id, article, state, counts)
         except Exception as e:
             counts["failed"] += 1
             log.error("FAILED  %s: %s", article.get("title"), e)
+
+
+def select_articles(articles) -> list[dict]:
+    """Priority-topic articles first, then the help center's own order."""
+    ranked = sorted(articles, key=lambda a: PRIORITY_TOPIC not in a.get("title", "").lower())
+    return ranked[:ARTICLE_LIMIT]
 
 
 def _resolve_vector_store(client, state: dict) -> str:

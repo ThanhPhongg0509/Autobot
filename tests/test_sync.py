@@ -131,15 +131,38 @@ def test_no_articles_exits_1(env):
     assert main.main() == 1
 
 
-def test_crash_mid_run_keeps_finished_uploads(env, monkeypatch):
+def test_zendesk_failure_exits_1_and_keeps_the_state(env, monkeypatch):
     def broken_feed():
         yield env.articles[0]
         raise RuntimeError("Zendesk is down")
 
+    main.main()
+    before = saved_state()
     monkeypatch.setattr(main, "fetch_all_articles", broken_feed)
     assert main.main() == 1
+    assert saved_state() == before
+
+
+def test_interrupted_run_keeps_finished_uploads(env, monkeypatch):
+    upload_file = main.upload_file
+
+    def interrupted_on_second(client, store_id, filepath, article_url):
+        if article_url == "https://x/2":
+            raise KeyboardInterrupt
+        return upload_file(client, store_id, filepath, article_url)
+
+    monkeypatch.setattr(main, "upload_file", interrupted_on_second)
+    with pytest.raises(KeyboardInterrupt):
+        main.main()
     assert list(saved_state()) == ["1"]
     assert last_run()["added"] == 1
+
+
+def test_selects_30_articles_with_the_priority_topic_first():
+    articles = [make_article(n) for n in range(1, 50)]
+    articles[-1]["title"] = "How to Use YouTube with OptiSigns"
+    selected = main.select_articles(iter(articles))
+    assert [a["id"] for a in selected] == [49, *range(1, 30)]
 
 
 def test_existing_state_without_store_id_exits_1(env, monkeypatch):
