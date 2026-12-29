@@ -1,12 +1,12 @@
 {
-  "started_at": "2026-12-28T10:40:54+00:00",
-  "finished_at": "2026-12-28T10:40:58+00:00",
+  "started_at": "2026-12-29T10:17:47+00:00",
+  "finished_at": "2026-12-29T10:19:41+00:00",
   "fetched": 30,
-  "added": 0,
-  "updated": 0,
-  "skipped": 30,
+  "added": 4,
+  "updated": 2,
+  "skipped": 24,
   "failed": 0,
-  "files": 0,
-  "chunks": 0,
+  "files": 6,
+  "chunks": 30,
   "chunks_note": "estimated with tiktoken; the API does not report chunk counts"
 }
